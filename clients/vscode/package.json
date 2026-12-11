@@ -280,7 +280,7 @@
   "dependencies": {
     "vscode-languageclient": "^11.0.0",
     "vscode-ws-jsonrpc": "^4.0.3",
-    "ws": "^8.22.0"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
