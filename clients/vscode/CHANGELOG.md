@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.1 (preview)
+## 0.2.0
+
+This is the first stable release on Visual Studio Marketplace and Open VSX.
 
 - Keep the first function's health score visible when the file has a syntax
   error that affects the entire parse tree.
