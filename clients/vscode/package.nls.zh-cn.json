@@ -1,6 +1,6 @@
 {
   "displayName": "LSPF Analysis",
-  "description": "为 C++、Java、JavaScript、Python、Rust 和 TypeScript 提供代码健康度评分、复杂度指标、悬停详情和问题诊断。",
+  "description": "按代码健康度查找复杂函数，查看评分依据。支持 C++、Java、JavaScript、Python、Rust、TypeScript 和 TSX。",
   "command.restartServer.title": "重启服务器",
   "command.goToSource.title": "跳转到源码",
   "command.sortByQuality.title": "按质量排序",

@@ -1,39 +1,53 @@
 # LSPF Analysis for VS Code
 
-[English][readme-en] · [简体中文][readme-zh]
-
-Find complex functions and inspect the code health of your active file while
-you edit. LSPF Analysis shows measurements on hover, reports low scores in
-Problems, and lists functions by quality in the Explorer.
+Spot complex functions as you type. LSPF Analysis ranks functions in the
+current file by code health and shows which metrics lowered each score.
 
 Supported languages: **C++**, **Java**, **JavaScript**, **Python**, **Rust**,
-**TypeScript**, and **TSX**.
-
-The extension includes the [lspf-analysis][project] language server. You do
-not need to install Rust or configure another LSP client to use it. The
-interface, hovers, and diagnostics support English and Simplified Chinese,
-following VS Code's display language.
+**TypeScript**, and **TSX**. Java classes and interfaces also get design scores.
 
 ## Getting started
 
-1. Install the extension in VS Code 1.106.0 or later.
-2. Open a supported source file. Analysis starts automatically.
-3. Hover over a function name to inspect its measurements and score.
-4. Expand **Code Health** in the Explorer to see the active file's functions,
-   ordered by lowest score first. Click a function to jump to its definition.
+Install the extension in VS Code 1.106.0 or later and open a supported file.
+The bundled [language server][project] starts automatically. You don't need
+to install Rust or configure another LSP client.
 
-Functions below the warning threshold also appear in **Problems**. Hover over
-the status bar's code health item for a file summary and links to the
-functions with the lowest scores.
+- Open **Explorer → Code Health** to see the lowest scores first. Click a
+  function to jump to its definition, or expand it to compare metrics with
+  their thresholds.
+- Hover over a **function name** to see its score and measurements, including
+  cognitive and cyclomatic complexity.
+- Hover over the **status bar** score to see how many functions fall into
+  each grade and jump to the lowest-scoring ones.
+- Open **Problems** to review warnings and errors. Search for `lspfAnalysis`
+  in Settings to adjust thresholds without restarting.
+
+[How scoring works][scoring] · [Report an issue][issues]
+
+## 简体中文
+
+LSPF Analysis 在你编写代码时分析当前文件，按健康度从低到高列出函数，
+并标出拉低评分的指标，帮你判断哪些函数值得优先重构。
+
+支持 **C++**、**Java**、**JavaScript**、**Python**、**Rust**、
+**TypeScript** 和 **TSX**。Java 类和接口还支持设计评分。
+
+在 VS Code 1.106.0 或更高版本中安装扩展，打开受支持的源文件即可开始分析。
+扩展内置语言服务器，无需安装 Rust 或配置其他 LSP 客户端。
+
+- 打开**资源管理器 → 代码健康度**，优先查看低分函数。点击函数名可跳转到定义，
+  展开条目可对比各项指标的实测值和阈值。
+- 将鼠标悬停在**函数名**上，查看评分、认知复杂度、圈复杂度等指标。
+- 将鼠标悬停在**状态栏**的评分上，查看各等级的函数数量，或直接跳转到低分函数。
+- 在**问题**面板查看警告和错误。在设置中搜索 `lspfAnalysis` 即可调整阈值，无需重启。
+
+[完整中文文档][readme-zh] · [评分原理][scoring-zh] · [反馈问题][issues]
 
 ## What you can inspect
 
-- Function hovers show measurements and the metrics behind each score.
-- The **Code Health** tree groups measurements into scoring pillars. Its
-  toolbar switches between quality order and source order.
-- The status bar summarizes the active file's score and grade distribution.
-- Diagnostics identify functions below your configured thresholds. Java
-  classes and interfaces also receive class health scores and diagnostics.
+The interface, hovers, and diagnostics follow VS Code's display language
+(English or Simplified Chinese). The **Code Health** toolbar switches between
+quality order and source order.
 
 Function health uses four pillars. Each pillar takes the lowest score among
 its metrics, then the pillars are combined into an overall score.
@@ -152,10 +166,10 @@ For a preview package, run `npm run package:pre-release` instead. See the
 
 [MPL-2.0][license].
 
-[readme-en]: https://github.com/meymchen/lspf-analysis/blob/main/clients/vscode/README.md
 [readme-zh]: https://github.com/meymchen/lspf-analysis/blob/main/clients/vscode/README.zh-CN.md
 [project]: https://github.com/meymchen/lspf-analysis
 [scoring]: https://github.com/meymchen/lspf-analysis#what-it-reports
+[scoring-zh]: https://github.com/meymchen/lspf-analysis/blob/main/README.zh-CN.md#评分公式
 [issues]: https://github.com/meymchen/lspf-analysis/issues
 [changelog]: https://github.com/meymchen/lspf-analysis/blob/main/clients/vscode/CHANGELOG.md
 [license]: https://github.com/meymchen/lspf-analysis/blob/main/clients/vscode/LICENSE
