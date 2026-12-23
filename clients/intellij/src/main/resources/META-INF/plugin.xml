@@ -5,13 +5,37 @@
   <vendor url="https://ymchen.me" email="meymchen@outlook.com">Yuming Chen</vendor>
 
   <description><![CDATA[
-    <p>Code health analysis for functions and classes, updated while you type.</p>
-    <p>Hovering the gutter icon beside a function or class shows its measurements,
-    while hovering its name keeps the IDE's original documentation. A function below the quality
-    threshold gets a warning on its signature line. The status bar carries the file as
-    a whole, and the <b>Code Health</b> tool window lists every function at once,
-    worst first, down to the individual measure that set each pillar.</p>
-    <p>Supported languages: C++, Java, JavaScript, Python, Rust, TypeScript, TSX.</p>
+    <p>Spot complex functions as you type. LSPF Analysis ranks functions in the current file
+    by code health and shows which metrics lowered each score.</p>
+    <ul>
+      <li>Open <b>Code Health</b> to see the lowest scores first. Click a function to jump
+      to its definition. Expand it to compare each metric with its threshold.</li>
+      <li>Hover over a function's <b>gutter icon</b> to see cognitive and cyclomatic complexity,
+      statement count, working memory, Halstead difficulty, and parameter count.</li>
+      <li>Hover over the <b>status bar</b> score for a file summary. Click it to choose
+      which function to inspect next.</li>
+      <li>Set project-specific thresholds under <b>Settings | Tools | LSPF Analysis</b>
+      to control when the editor shows warnings and errors.</li>
+    </ul>
+    <p><b>Supported languages:</b> C++, Java, JavaScript, Python, Rust, TypeScript, and TSX.
+    LSPF Analysis also scores class design in Java.</p>
+    <p>Analysis runs locally. The plugin includes the language server, so you don't need
+    to install a separate toolchain.</p>
+    <p><a href="https://github.com/meymchen/lspf-analysis#what-it-reports">How scoring works</a>
+    | <a href="https://github.com/meymchen/lspf-analysis/issues">Report an issue</a></p>
+
+    <h3>简体中文</h3>
+    <p>边写代码，边发现复杂的函数。LSPF Analysis 按健康度对当前文件中的函数排序，并标出拉低评分的指标。</p>
+    <ul>
+      <li>打开<b>代码健康度</b>工具窗口，优先查看得分最低的函数。点击函数名可跳转到定义，展开条目可对比各项指标的实测值和阈值。</li>
+      <li>将鼠标悬停在<b>行号旁的图标</b>上，查看函数的认知复杂度、圈复杂度、语句数、工作记忆、Halstead 难度和参数个数。</li>
+      <li>将鼠标悬停在<b>状态栏</b>的评分上，查看文件中各个评分等级的函数数量。点击评分，从列表中选择函数即可跳转。</li>
+      <li>在<b>设置 | 工具 | LSPF Analysis</b> 中为每个项目单独设置阈值，决定编辑器何时显示警告或错误。</li>
+    </ul>
+    <p><b>支持的语言</b>：C++、Java、JavaScript、Python、Rust、TypeScript 和 TSX。Java 还支持类设计评分。</p>
+    <p>分析在本地运行。插件已内置语言服务器，无需另装工具链。</p>
+    <p><a href="https://github.com/meymchen/lspf-analysis/blob/main/README.zh-CN.md#评分公式">评分原理</a>
+    | <a href="https://github.com/meymchen/lspf-analysis/issues">反馈问题</a></p>
   ]]></description>
 
   <depends>com.intellij.modules.platform</depends>
