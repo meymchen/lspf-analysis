@@ -165,7 +165,13 @@ jobs:
         run: |
           for vsix in *.vsix; do
             rm -rf smoke
-            unzip -q "${vsix}" 'extension/server/*' -d smoke
+            if [[ "${RUNNER_OS}" == Windows ]]; then
+              # Windows ships bsdtar, which reads ZIP files even without unzip.
+              mkdir smoke
+              "${SYSTEMROOT}/System32/tar.exe" -xf "${vsix}" -C smoke extension/server
+            else
+              unzip -q "${vsix}" 'extension/server/*' -d smoke
+            fi
             for server in smoke/extension/server/*; do
               "./${server}" --version
             done
