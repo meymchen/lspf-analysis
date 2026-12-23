@@ -1,8 +1,14 @@
 # Changelog
 
+## 0.2.1
+
+This is the first stable release on Visual Studio Marketplace. It includes
+the analysis fixes from 0.2.0 and a smaller icon that meets the Marketplace
+size limit.
+
 ## 0.2.0
 
-This is the first stable release on Visual Studio Marketplace and Open VSX.
+This is the first stable release on Open VSX.
 
 - Keep the first function's health score visible when the file has a syntax
   error that affects the entire parse tree.
