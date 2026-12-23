@@ -212,13 +212,30 @@ where
 
 implement_metric_trait!(
     [NArgs],
-    JavaCode,
     PythonCode,
     JavascriptCode,
     TypescriptCode,
     TsxCode,
     RustCode
 );
+
+impl NArgs for JavaCode {
+    fn compute(node: &Node, stats: &mut Stats, _code: &[u8]) {
+        if Self::is_func(node) {
+            compute_args::<Self>(node, &mut stats.fn_nargs);
+        } else if Self::is_closure(node) {
+            // In `x -> x`, the parameter itself occupies the parameters field.
+            if node
+                .child_by_field_name("parameters")
+                .is_some_and(|p| p.kind_id() == Java::Identifier as u16)
+            {
+                stats.closure_nargs += 1;
+            } else {
+                compute_args::<Self>(node, &mut stats.closure_nargs);
+            }
+        }
+    }
+}
 
 impl NArgs for CppCode {
     fn compute(node: &Node, stats: &mut Stats, _code: &[u8]) {
@@ -261,6 +278,28 @@ mod tests {
     use crate::tools::check_metrics;
 
     use super::*;
+
+    #[test]
+    fn java_lambda_parameters() {
+        check_metrics::<JavaParser>(
+            "class X {
+                X() {}
+                void f(int n, String... rest) {
+                    Runnable r = () -> {};
+                    F a = x -> x;
+                    F b = (x) -> x;
+                    G c = (x, y) -> y;
+                    G d = (int x, int y) -> x;
+                }
+            }",
+            "X.java",
+            |metric| {
+                assert_eq!(metric.nargs.fn_args_sum(), 2.0);
+                assert_eq!(metric.nargs.closure_args_sum(), 6.0);
+                assert_eq!(metric.nargs.closure_args_average(), 1.2);
+            },
+        );
+    }
 
     #[test]
     fn python_no_functions_and_closures() {
