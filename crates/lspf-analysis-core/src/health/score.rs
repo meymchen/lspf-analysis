@@ -341,9 +341,13 @@ fn measure(name: &'static str, value: f64, threshold: f64) -> Measure {
 /// [module docs](crate::health).
 fn function_health(space: &FuncSpace, config: &HealthConfig) -> FunctionHealth {
     let metrics = &space.metrics;
-    // A closure's parameters are counted separately from a named
-    // function's; a space is one or the other, so the larger is its own.
-    let parameters = metrics.nargs.fn_args().max(metrics.nargs.closure_args());
+    // Java and Python lambdas share their enclosing function's space. Use
+    // closure parameters only when the closure owns the space.
+    let parameters = if metrics.nom.functions() > 0.0 {
+        metrics.nargs.fn_args()
+    } else {
+        metrics.nargs.closure_args()
+    };
 
     let scores = Scores {
         control_flow: Pillar::of(
@@ -1096,6 +1100,33 @@ fn hard(a: u32) -> u32 {
         let function = &report.functions[0];
         let worst = function.scores.control_flow.worst_measure().unwrap();
         assert_eq!(worst.name, "cyclomatic complexity", "{:?}", function.scores);
+    }
+
+    #[test]
+    fn lambda_parameters_do_not_widen_the_enclosing_function() {
+        let java = "class X {
+            void f() { F a = x -> x; }
+            void g(int n) { G b = (x, y) -> x + y + n; }
+        }";
+        let python = "def f(): return lambda x: x\ndef g(n): return lambda x, y: x + y + n";
+        for report in [
+            health(&LANG::Java, java, "X.java"),
+            health(&LANG::Python, python, "a.py"),
+        ] {
+            let parameters: Vec<_> = report
+                .functions
+                .iter()
+                .map(|f| (f.display_name(), f.scores.interface.measures[0].value))
+                .collect();
+            assert_eq!(parameters, [("f", 0.0), ("g", 1.0)]);
+        }
+    }
+
+    #[test]
+    fn a_closure_with_its_own_space_keeps_its_parameters() {
+        let report = health(&LANG::Rust, "fn f() { let add = |x, y| x + y; }", "a.rs");
+        assert_eq!(report.functions[0].scores.interface.measures[0].value, 0.0);
+        assert_eq!(report.functions[1].scores.interface.measures[0].value, 2.0);
     }
 
     #[test]

@@ -102,8 +102,8 @@ The C++ implementation references [rust-code-analysis at 37e5d83](https://github
 C++ uses the unmodified `tree-sitter-cpp` 0.23.4 grammar. Functions,
 constructors, destructors, conversion operators, lambdas, classes, structs,
 unions, and namespaces have their own metric spaces. Standard `<cinttypes>`
-format fragments such as `"%" PRIi32` are normalized at equal byte width for
-parsing; reports retain the original source and positions.
+format fragments such as `"%" PRIi32` and Chromium's `PRIPID` are normalized
+at equal byte width for parsing; reports retain the original source and positions.
 
 C++ macro replacement lists contribute their source-visible control flow and
 boolean sequences once, at the definition. Calls do not multiply that cost.
@@ -111,7 +111,8 @@ This is source analysis: it does not load headers, choose preprocessor branches,
 or expand build-dependent macros. Recursion uses unique unqualified names in
 the current file; overloads, qualified calls, and indirect calls are skipped.
 The upstream C++ macro-complexity TODO is covered by replacement-list tests,
-and the ignored format-macro regression (Mozilla issue 1142) runs here.
+and this project also runs the format-macro tests from
+[upstream PR #1269](https://github.com/mozilla/rust-code-analysis/pull/1269).
 The upstream preprocessor warning/performance TODOs belong to Mozilla's
 preprocessing pipeline, which this project does not use.
 
