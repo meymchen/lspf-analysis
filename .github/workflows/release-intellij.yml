@@ -22,6 +22,9 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   PYTHONDONTWRITEBYTECODE: "1"
+  # Give Maven Central rate limits time to clear on cold release runners.
+  # Gradle backs off exponentially on HTTP 429, without retrying failed tests.
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=6
 
 jobs:
   prepare:
