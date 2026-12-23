@@ -1,6 +1,6 @@
 {
   "displayName": "LSPF Analysis",
-  "description": "Code health scores and complexity metrics for C++, Java, JavaScript, Python, Rust and TypeScript, with hovers and diagnostics.",
+  "description": "Spot complex functions with code health scores for C++, Java, JavaScript, Python, Rust, TypeScript and TSX. 按代码健康度查找复杂函数，查看评分依据。",
   "command.restartServer.title": "Restart Server",
   "command.goToSource.title": "Go to Source",
   "command.sortByQuality.title": "Sort by Quality",
