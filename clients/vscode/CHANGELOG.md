@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+This is the first stable release on Visual Studio Marketplace and Open VSX.
+
+- Keep the first function's health score visible when the file has a syntax
+  error that affects the entire parse tree.
+- Stop counting empty parts of `for` loop headers as extra logical lines in
+  JavaScript, TypeScript, and TSX.
+- Analyze deeply nested code faster.
+
 ## 0.1.0 (preview)
 
 - Analyze code health for C++, Java, JavaScript, Python, Rust, TypeScript,

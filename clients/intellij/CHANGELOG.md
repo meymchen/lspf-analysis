@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- Keep the first function's health score visible when the file has a syntax
+  error that affects the entire parse tree.
+- Stop counting empty parts of `for` loop headers as extra logical lines in
+  JavaScript, TypeScript, and TSX.
+- Analyze deeply nested code faster.
+
 ## 0.1.0
 
 - Use the public theme API and reject Internal API usage during release verification.
