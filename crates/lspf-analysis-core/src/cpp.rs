@@ -4,11 +4,14 @@ use crate::{Cpp, Node};
 mod classes;
 pub(crate) use classes::{compute as compute_class_metrics, method_declarator};
 
-/// Standard <cinttypes> string fragments are opaque to tree-sitter. Replace
+/// C++ format macros are opaque to tree-sitter. Replace
 /// only fragments adjacent to a string with equal-width quoted placeholders;
 /// the original source remains the authority for names, metrics and locations.
 pub(crate) fn normalize_format_macros(root: tree_sitter::Node, code: &[u8]) -> Option<Vec<u8>> {
     fn format_macro(text: &[u8]) -> bool {
+        if text == b"PRIPID" {
+            return true; // Chromium IPC
+        }
         let Some(rest) = text
             .strip_prefix(b"PRI")
             .or_else(|| text.strip_prefix(b"SCN"))
@@ -25,37 +28,32 @@ pub(crate) fn normalize_format_macros(root: tree_sitter::Node, code: &[u8]) -> O
             .unwrap_or(size);
         matches!(size, b"8" | b"16" | b"32" | b"64" | b"MAX" | b"PTR")
     }
-    fn ends_in_string(node: tree_sitter::Node) -> bool {
-        if matches!(
-            Cpp::from(node.kind_id()),
-            Cpp::StringLiteral | Cpp::RawStringLiteral | Cpp::ConcatenatedString
-        ) {
-            return true;
-        }
-        node.is_error()
-            && node
-                .named_children(&mut node.walk())
-                .last()
-                .is_some_and(ends_in_string)
-    }
+
+    // Either the string or the identifier can sit inside an ERROR node.
+    // Walk tokens in source order so comments preserve adjacency but commas break it.
     let mut normalized = None;
-    let mut pending = vec![root];
-    while let Some(node) = pending.pop() {
-        if node.kind_id() == Cpp::Identifier as u16 && format_macro(&code[node.byte_range()]) {
-            let mut previous = node.prev_named_sibling();
-            while previous.is_some_and(|n| n.kind_id() == Cpp::Comment as u16) {
-                previous = previous.and_then(|n| n.prev_named_sibling());
-            }
-            if previous.is_some_and(ends_in_string) {
+    let mut after_string = false;
+    let mut cursor = root.walk();
+    loop {
+        let node = cursor.node();
+        match Cpp::from(node.kind_id()) {
+            Cpp::StringLiteral | Cpp::RawStringLiteral => after_string = true,
+            Cpp::Comment => {}
+            Cpp::Identifier if after_string && format_macro(&code[node.byte_range()]) => {
                 let bytes = normalized.get_or_insert_with(|| code.to_vec());
                 bytes[node.byte_range()].fill(b' ');
                 bytes[node.start_byte()] = b'"';
                 bytes[node.end_byte() - 1] = b'"';
             }
+            _ if cursor.goto_first_child() => continue,
+            _ => after_string = false,
         }
-        pending.extend(node.children(&mut node.walk()));
+        while !cursor.goto_next_sibling() {
+            if !cursor.goto_parent() {
+                return normalized;
+            }
+        }
     }
-    normalized
 }
 
 pub(crate) fn declarator(node: Node<'_>) -> Option<Node<'_>> {
@@ -255,8 +253,16 @@ mod tests {
 
     #[test]
     fn cpp_upstream_format_macro_regression() {
-        // Upstream c_langs_macros::test_fn_id_strings was ignored (issue 1142).
-        analyze("void f() { nsPrintfCString(\"%\" PRIi32, lifetime.mTag); }");
+        // Cover both recovery shapes: ERROR around the string or the macro.
+        analyze(
+            r#"void f() {
+                nsPrintfCString("%" PRIi32, lifetime.mTag);
+                printf("x = %" PRIu64 "\n", x);
+                sscanf(s, "%" SCNx32, &x);
+                printf("pid %" PRIPID "\n", pid);
+                printf("%" PRIi32 " %" /* second */ PRIu64, x, y);
+            }"#,
+        );
     }
 
     #[test]
@@ -285,7 +291,8 @@ mod tests {
 
     #[test]
     fn cpp_format_macro_offsets_and_unrelated_identifiers() {
-        let source = "void f() { print(\"%\" /* format */ PRId64, x); scan(\"%\" SCNu32, &x); }\nint g() { int PRIi32 = 1; return PRIi32; }";
+        let source = r#"void f() { print("%" /* format */ PRId64, x); scan("%" SCNu32, &x); print("x = %" PRIu64 "\n", x); }
+int g() { int PRIi32 = 1; print("%d", PRIi32); return PRIi32; }"#;
         let parser = CppParser::new(source.as_bytes().to_vec(), Path::new("f.cpp"));
         assert!(
             !parser.get_root().has_error(),
@@ -306,7 +313,7 @@ mod tests {
             }
             pending.extend(node.children());
         }
-        assert_eq!(macro_identifiers, 2);
+        assert_eq!(macro_identifiers, 3);
     }
 
     #[test]
