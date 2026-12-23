@@ -150,7 +150,11 @@ impl Cyclomatic for JavascriptCode {
             | Javascript::Catch
             | Javascript::TernaryExpression
             | Javascript::AMPAMP
-            | Javascript::PIPEPIPE => {
+            | Javascript::PIPEPIPE
+            | Javascript::QMARKQMARK
+            | Javascript::AMPAMPEQ
+            | Javascript::PIPEPIPEEQ
+            | Javascript::QMARKQMARKEQ => {
                 stats.cyclomatic += 1.;
             }
             _ => {}
@@ -168,7 +172,11 @@ impl Cyclomatic for TypescriptCode {
             | Typescript::Catch
             | Typescript::TernaryExpression
             | Typescript::AMPAMP
-            | Typescript::PIPEPIPE => {
+            | Typescript::PIPEPIPE
+            | Typescript::QMARKQMARK
+            | Typescript::AMPAMPEQ
+            | Typescript::PIPEPIPEEQ
+            | Typescript::QMARKQMARKEQ => {
                 stats.cyclomatic += 1.;
             }
             _ => {}
@@ -186,7 +194,11 @@ impl Cyclomatic for TsxCode {
             | Tsx::Catch
             | Tsx::TernaryExpression
             | Tsx::AMPAMP
-            | Tsx::PIPEPIPE => {
+            | Tsx::PIPEPIPE
+            | Tsx::QMARKQMARK
+            | Tsx::AMPAMPEQ
+            | Tsx::PIPEPIPEEQ
+            | Tsx::QMARKQMARKEQ => {
                 stats.cyclomatic += 1.;
             }
             _ => {}
@@ -332,6 +344,24 @@ mod tests {
                 );
             },
         );
+    }
+
+    #[test]
+    fn javascript_lazy_logical_operators() {
+        fn check<T: ParserTrait>(path: &str) {
+            check_metrics::<T>(
+                "function f(a, b) { a ??= b; a ||= b; a &&= b; return a ?? b; }",
+                path,
+                |metric| {
+                    assert_eq!(metric.cyclomatic.cyclomatic_max(), 5.0);
+                    assert_eq!(metric.cyclomatic.cyclomatic_sum(), 6.0); // includes the unit
+                },
+            );
+        }
+
+        check::<JavascriptParser>("foo.js");
+        check::<TypescriptParser>("foo.ts");
+        check::<TsxParser>("foo.tsx");
     }
 
     #[test]
