@@ -516,6 +516,7 @@ class PublishingTests(unittest.TestCase):
         github.release.return_value = None
         with (
             patch.object(publish, "version", return_value="0.1.0"),
+            patch.object(release, "version", return_value="0.1.0"),
             patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "GITHUB_REF_TYPE": "branch"}),
             self.assertRaisesRegex(ValueError, "RC before"),
         ):
@@ -528,6 +529,7 @@ class PublishingTests(unittest.TestCase):
         github.release.side_effect = lambda tag: original if tag == "intellij-v0.1.0" else None
         output = self.directory / "output"
         with (
+            patch.object(publish, "version", return_value="0.1.0"),
             patch.dict(
                 os.environ,
                 {
@@ -559,6 +561,7 @@ class PublishingTests(unittest.TestCase):
             github.release.side_effect = [None, original]
             with (
                 self.subTest(original=original),
+                patch.object(publish, "version", return_value="0.1.0"),
                 patch.dict(
                     os.environ,
                     {
