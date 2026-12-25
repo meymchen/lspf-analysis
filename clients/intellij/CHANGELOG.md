@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2
+
+- Count short-circuit operators (??, ??=, ||= and &&=) in cyclomatic complexity
+  for JavaScript, TypeScript and TSX.
+- Parse C++ format macros such as PRIu64 and PRIPID next to string literals
+  without reporting syntax errors.
+- Count single Java lambda parameters even without parentheses. In Java and
+  Python, lambda parameters no longer lower the enclosing function's interface
+  score.
+- Read the plugin overview in English and Simplified Chinese on the Marketplace.
+
 ## 0.1.1
 
 - Keep the first function's health score visible when the file has a syntax

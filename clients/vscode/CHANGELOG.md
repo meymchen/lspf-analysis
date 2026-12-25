@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.2
+
+- Count short-circuit operators (`??`, `??=`, `||=` and `&&=`) in cyclomatic
+  complexity for JavaScript, TypeScript and TSX.
+- Parse C++ format macros such as `PRIu64` and `PRIPID` next to string literals
+  without reporting syntax errors.
+- Count single Java lambda parameters even without parentheses. In Java and
+  Python, lambda parameters no longer lower the enclosing function's interface
+  score.
+- Read the extension overview in English and Simplified Chinese on the
+  Marketplace and Open VSX.
+
 ## 0.2.1
 
 This is the first stable release on Visual Studio Marketplace. It includes
