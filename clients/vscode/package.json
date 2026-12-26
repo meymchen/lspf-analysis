@@ -277,7 +277,7 @@
     "vscode:prepublish": "npm run bundle"
   },
   "dependencies": {
-    "vscode-languageclient": "^11.0.0",
+    "vscode-languageclient": "^12.0.0",
     "vscode-ws-jsonrpc": "^4.1.0",
     "ws": "^8.23.4"
   },
