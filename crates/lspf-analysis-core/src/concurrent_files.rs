@@ -91,7 +91,9 @@ where
             continue;
         }
         if path.is_dir() {
+            // Keep walkdir 2's limit so deep trees leave descriptors for file readers.
             for entry in WalkDir::new(path)
+                .max_open(10)
                 .into_iter()
                 .filter_entry(|e| !is_hidden(e))
             {
